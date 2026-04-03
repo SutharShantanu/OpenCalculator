@@ -96,3 +96,4 @@ app/
 - Toggle tabs at the top navigation to switch to Currency, Temperature, and various Unit conversions.
 - Select the `From` and `To` units dynamically to see values translate safely.
 - Toggle between dark and light themes using the Sun/Moon icons at the top right header.
+
