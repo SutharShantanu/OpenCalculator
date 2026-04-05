@@ -31,28 +31,24 @@ type MinimalCalculatorProps = {
   historyCount: number
   onKeyPress: (value: string) => void
   onReset: () => void
-  onOpenConverter: () => void
   onOpenHistory: () => void
   className?: string
 }
 
 function keyStyle(label: string) {
   if (label === "C") {
-    return "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+    return "shadow-sm hover:shadow-md transition-all active:scale-95 border-destructive/20 dark:border-destructive/40 text-destructive dark:text-red-400"
   }
   if (label === "=") {
-    return "col-span-4 bg-primary text-primary-foreground hover:bg-primary/90"
+    return "col-span-4 shadow-sm hover:shadow-md transition-all active:scale-95 bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
   }
   if (["÷", "×", "-", "+", "%"].includes(label)) {
-    return "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+    return "bg-secondary text-secondary-foreground hover:bg-secondary/80 dark:bg-muted/40 dark:text-orange-400 dark:hover:bg-muted/60 border-transparent shadow-none font-medium text-lg"
   }
-  if (label === "⌫") {
-    return "bg-muted text-foreground hover:bg-muted/80"
+  if (label === "⌫" || label === "(" || label === ")") {
+    return "bg-muted text-foreground hover:bg-muted/80 dark:bg-muted/30 dark:text-primary dark:hover:bg-muted/50 border-transparent"
   }
-  if (label === "(" || label === ")") {
-    return "bg-muted text-foreground hover:bg-muted/80"
-  }
-  return "bg-muted/50 text-foreground hover:bg-muted/80"
+  return "bg-background text-foreground ease-in-out hover:bg-accent border-muted shadow-sm hover:border-primary/20 transition-all dark:bg-card dark:hover:bg-accent dark:border-border/50 font-medium"
 }
 
 export function MinimalCalculator({
@@ -62,7 +58,6 @@ export function MinimalCalculator({
   historyCount,
   onKeyPress,
   onReset,
-  onOpenConverter,
   onOpenHistory,
   className,
 }: MinimalCalculatorProps) {
@@ -101,61 +96,57 @@ export function MinimalCalculator({
 
   return (
     <Card className={cn("h-full overflow-hidden", className)}>
-      <CardHeader className="px-6 pt-6 pb-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <CardTitle>Calculator</CardTitle>
-            <CardDescription>
-              Minimal view inspired by the new Material aesthetic.
-            </CardDescription>
-          </div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-2 text-xs font-medium text-muted-foreground">
-            <Calculator size={16} /> {historyCount} items
-          </div>
+      <CardHeader className="h-12 px-6 py-0 flex flex-row items-center justify-between border-b bg-muted/30 shrink-0">
+        <div className="flex items-baseline gap-2">
+          <CardTitle className="text-base font-bold">Calculator</CardTitle>
+          <CardDescription className="hidden sm:inline text-xs">Material inspired</CardDescription>
+        </div>
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-background/50 px-2.5 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider border">
+          <History size={12} className="opacity-70" /> {historyCount} entries
         </div>
       </CardHeader>
 
-      <CardContent className="px-6 pt-4 pb-6">
-        <div className="relative rounded-[2rem] bg-muted px-6 py-5 flex flex-col justify-end text-right shadow-inner min-h-36">
+      <CardContent className="p-4">
+        <div className="relative rounded-[1.25rem] bg-muted/80 px-4 py-3 flex flex-col justify-end text-right shadow-inner h-24">
           <Button
             variant="ghost"
             size="icon"
             onClick={onOpenHistory}
-            className="absolute top-4 left-4 h-10 w-10 text-muted-foreground hover:text-foreground rounded-full hover:bg-black/5 dark:hover:bg-white/5"
+            className="absolute top-1.5 left-1.5 h-7 w-7 text-muted-foreground hover:text-foreground rounded-full hover:bg-black/5 dark:hover:bg-white/5"
             title="History"
           >
-            <History className="h-5 w-5" />
+            <History className="h-3.5 w-3.5" />
           </Button>
           
           <div className={cn(
             "tracking-wide transition-all duration-200 wrap-break-word",
             expression.includes("=") 
-               ? "text-lg text-muted-foreground"
-               : "text-4xl text-foreground font-medium"
+               ? "text-xs text-muted-foreground"
+               : "text-xl text-foreground font-medium"
           )}>
-            {expression || ""}
+            {expression || "0"}
           </div>
           
           <div className={cn(
-            "mt-1 font-semibold tracking-tight transition-all duration-300 ease-in-out wrap-break-word min-h-14",
+            "font-bold tracking-tight transition-all duration-300 ease-in-out wrap-break-word",
             expression.includes("=") || (!expression)
-               ? "text-5xl text-foreground"
-               : "text-2xl text-muted-foreground"
+               ? "text-3xl text-foreground"
+               : "text-lg text-muted-foreground"
           )}>
             {expression ? (expression.includes("=") ? result : (prediction !== null ? prediction : "")) : result}
           </div>
         </div>
 
-        <div className="mt-6 grid gap-3">
+        <div className="mt-3 grid gap-1 sm:gap-1.5 font-mono">
           {keys.map((row: readonly string[], rowIndex: number) => (
             <div
               key={rowIndex}
-              className={`grid gap-3 ${row[0] === "=" ? "grid-cols-4" : "grid-cols-4"}`}
+              className={`grid gap-1 sm:gap-1.5 grid-cols-4`}
             >
               {row.map((key) => (
                 <Button
                   key={key}
-                  variant="outline"
+                  variant={key === "C" ? "destructive" : key === "=" ? "default" : "outline"}
                   onClick={() => {
                     if (key === "C") {
                       onReset()
@@ -164,9 +155,9 @@ export function MinimalCalculator({
                     onKeyPress(key)
                   }}
                   className={cn(
-                    "min-h-14 rounded-4xl px-0 text-lg font-semibold transition shadow-sm",
-                    keyStyle(key),
-                    key === "=" ? "col-span-4" : ""
+                    "h-10 sm:h-11 rounded-xl px-0 text-base font-bold transition shadow-sm",
+                    key === "=" ? "mt-1 h-11 sm:h-12" : "",
+                    keyStyle(key)
                   )}
                 >
                   {key}
@@ -177,22 +168,7 @@ export function MinimalCalculator({
         </div>
       </CardContent>
 
-      <CardFooter className="flex flex-wrap items-center justify-between gap-3 px-6 pt-2 pb-6">
-        <Button
-          variant="secondary"
-          onClick={onOpenConverter}
-          className="rounded-full px-5 py-3 text-sm font-semibold"
-        >
-          Converters
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={onOpenHistory}
-          className="rounded-full px-5 py-3 text-sm font-semibold"
-        >
-          History
-        </Button>
-      </CardFooter>
+      <CardFooter className="hidden" />
     </Card>
   )
 }

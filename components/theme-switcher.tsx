@@ -1,9 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { Monitor, Moon, Sun } from "lucide-react"
+import { Moon, Sun, Monitor } from "lucide-react"
 import { useTheme } from "next-themes"
-import { cn } from "@/lib/utils"
+
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@/components/ui/toggle-group"
 
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme()
@@ -14,56 +18,39 @@ export function ThemeSwitcher() {
   }, [])
 
   if (!mounted) {
-    return <div className="h-10 w-32 opacity-0" />
+    return <div className="h-9 w-30 opacity-0" />
   }
 
-  // To prevent Next.js themes failing pre-hydration, guarantee accurate string maps
   const activeTheme = theme === "system" ? "system" : theme === "dark" ? "dark" : "light"
 
   return (
-    <div className="relative inline-flex h-10 w-32 items-center rounded-full bg-muted p-1">
-      {/* Sliding Active Pill */}
-      <div
-        className={cn(
-          "absolute left-1 top-1 h-8 w-10 rounded-full bg-background shadow-md transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
-          activeTheme === "light" && "translate-x-0",
-          activeTheme === "system" && "translate-x-full",
-          activeTheme === "dark" && "translate-x-[200%]"
-        )}
-      />
-
-      <button
-        onClick={() => setTheme("light")}
-        className={cn(
-          "relative z-10 flex flex-1 items-center justify-center h-full transition-colors duration-200",
-          activeTheme === "light" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-        )}
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      value={activeTheme}
+      onValueChange={(val) => {
+        if (val) setTheme(val)
+      }}
+    >
+      <ToggleGroupItem
+        value="light"
+        aria-label="Light mode" 
       >
-        <Sun className="h-[18px] w-[18px]" />
-        <span className="sr-only">Light</span>
-      </button>
-
-      <button
-        onClick={() => setTheme("system")}
-        className={cn(
-          "relative z-10 flex flex-1 items-center justify-center h-full transition-colors duration-200",
-          activeTheme === "system" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-        )}
+        <Sun className="h-4 w-4" />
+      </ToggleGroupItem>
+      <ToggleGroupItem
+        value="system"
+        aria-label="System mode"
       >
-        <Monitor className="h-[18px] w-[18px]" />
-        <span className="sr-only">System</span>
-      </button>
-
-      <button
-        onClick={() => setTheme("dark")}
-        className={cn(
-          "relative z-10 flex flex-1 items-center justify-center h-full transition-colors duration-200",
-          activeTheme === "dark" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-        )}
+        <Monitor className="h-4 w-4" />
+      </ToggleGroupItem>
+      <ToggleGroupItem
+        value="dark"
+        aria-label="Dark mode"
       >
-        <Moon className="h-[18px] w-[18px]" />
-        <span className="sr-only">Dark</span>
-      </button>
-    </div>
+        <Moon className="h-4 w-4" />
+      </ToggleGroupItem>
+    </ToggleGroup>
   )
 }
