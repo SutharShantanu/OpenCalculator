@@ -72,9 +72,12 @@ const fieldVariants = cva(
 function Field({
   className,
   orientation = "vertical",
-  invalid,
+  invalid = false,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants> & { invalid?: boolean }) {
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof fieldVariants> & {
+    invalid?: boolean
+  }) {
   return (
     <div
       role="group"

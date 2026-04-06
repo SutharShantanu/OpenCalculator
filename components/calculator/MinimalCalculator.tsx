@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Calculator, History } from "lucide-react"
+import { Calculator, History, Delete, Divide, X, Minus, Plus, Percent, Equal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -37,18 +37,18 @@ type MinimalCalculatorProps = {
 
 function keyStyle(label: string) {
   if (label === "C") {
-    return "shadow-sm hover:shadow-md transition-all active:scale-95 border-destructive/20 dark:border-destructive/40 text-destructive dark:text-red-400"
+    return "shadow-sm hover:shadow-md transition-all active:scale-95 border-destructive/30 dark:border-destructive/40 text-destructive dark:text-red-400 bg-destructive/5 hover:bg-destructive/10"
   }
   if (label === "=") {
-    return "col-span-4 shadow-sm hover:shadow-md transition-all active:scale-95 bg-primary hover:bg-primary/90 text-primary-foreground font-bold"
+    return "col-span-4 shadow-md hover:shadow-lg transition-all active:scale-95 bg-primary hover:bg-primary/95 text-primary-foreground font-bold"
   }
   if (["÷", "×", "-", "+", "%"].includes(label)) {
-    return "bg-secondary text-secondary-foreground hover:bg-secondary/80 dark:bg-muted/40 dark:text-orange-400 dark:hover:bg-muted/60 border-transparent shadow-none font-medium text-lg"
+    return "bg-secondary/80 text-secondary-foreground hover:bg-secondary dark:bg-muted/40 dark:text-orange-400 dark:hover:bg-muted/60 border-2 border-transparent shadow-sm font-medium text-lg"
   }
   if (label === "⌫" || label === "(" || label === ")") {
-    return "bg-muted text-foreground hover:bg-muted/80 dark:bg-muted/30 dark:text-primary dark:hover:bg-muted/50 border-transparent"
+    return "bg-muted/50 text-foreground hover:bg-muted dark:bg-muted/30 dark:text-primary dark:hover:bg-muted/50 border-transparent shadow-none"
   }
-  return "bg-background text-foreground ease-in-out hover:bg-accent border-muted shadow-sm hover:border-primary/20 transition-all dark:bg-card dark:hover:bg-accent dark:border-border/50 font-medium"
+  return "bg-card text-foreground hover:bg-accent border-2 border-muted/50 shadow-sm hover:border-primary/30 transition-all dark:bg-card dark:hover:bg-accent dark:border-border/50 font-semibold"
 }
 
 export function MinimalCalculator({
@@ -155,12 +155,31 @@ export function MinimalCalculator({
                     onKeyPress(key)
                   }}
                   className={cn(
-                    "h-10 sm:h-11 rounded-xl px-0 text-base font-bold transition shadow-sm",
-                    key === "=" ? "mt-1 h-11 sm:h-12" : "",
+                    "h-11 sm:h-12 rounded-xl px-0 text-base font-bold transition-all shadow-sm",
+                    key === "=" ? "mt-2 h-12 sm:h-14" : "",
                     keyStyle(key)
                   )}
                 >
-                  {key}
+                  {key === "⌫" ? (
+                    <Delete className="h-5 w-5" />
+                  ) : key === "÷" ? (
+                    <Divide className="h-5 w-5" />
+                  ) : key === "×" ? (
+                    <X className="h-5 w-5" />
+                  ) : key === "-" ? (
+                    <Minus className="h-5 w-5" />
+                  ) : key === "+" ? (
+                    <Plus className="h-5 w-5" />
+                  ) : key === "%" ? (
+                    <Percent className="h-5 w-5" />
+                  ) : key === "=" ? (
+                    <div className="flex items-center gap-2">
+                      <Equal className="h-6 w-6" />
+                      <span className="text-lg">Calculate</span>
+                    </div>
+                  ) : (
+                    key
+                  )}
                 </Button>
               ))}
             </div>

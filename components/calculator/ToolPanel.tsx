@@ -9,7 +9,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import type { HistoryEntry, TabValue } from "@/app/page"
@@ -32,7 +32,7 @@ export function ToolPanel({ activeView, setActiveView, history = [], className }
     )
 
   return (
-    <Card className={cn("h-full flex flex-col overflow-hidden", className)}>
+    <Card className={cn("flex flex-col overflow-hidden", className)}>
       <CardHeader className="pb-4 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -56,8 +56,8 @@ export function ToolPanel({ activeView, setActiveView, history = [], className }
         </div>
       </CardHeader>
       
-      <CardContent className="flex-1 p-0 overflow-hidden">
-        <ScrollArea className="h-[400px] px-4 pb-4">
+      <CardContent className="p-0 overflow-hidden">
+        <ScrollArea className="px-4 pb-4">
           <div className="space-y-3">
             {filteredHistory.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
@@ -92,6 +92,7 @@ export function ToolPanel({ activeView, setActiveView, history = [], className }
               ))
             )}
           </div>
+          <ScrollBar orientation="vertical" />
         </ScrollArea>
       </CardContent>
     </Card>

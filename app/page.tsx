@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo, useEffect } from "react"
 import { Calculator, Banknote, Thermometer, Ruler } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { toast } from "sonner"
 import { MinimalCalculator } from "@/components/calculator/MinimalCalculator"
@@ -111,14 +112,14 @@ export default function Page() {
   }, [expression])
 
   return (
-    <div className="mx-auto w-full max-w-7xl">
+    <div className="w-full">
       <Tabs
         value={activeTab}
         onValueChange={(v) => setActiveTab(v as TabValue)}
         className="w-full"
       >
-        <ScrollArea className="w-full whitespace-nowrap">
-          <TabsList className="w-full items-center justify-start">
+        <ScrollArea className="w-full whitespace-nowrap" data-orientation="horizontal">
+          <TabsList className="flex w-full items-center justify-start">
             <TabsTrigger value="calculator" aria-label="Calculator">
               <Calculator className="h-4 w-4" />
               Calculator
@@ -136,11 +137,11 @@ export default function Page() {
               Other Units
             </TabsTrigger>
           </TabsList>
-          <ScrollBar orientation="horizontal" className="invisible" />
+          <ScrollBar orientation="horizontal" />
         </ScrollArea>
 
-        <ScrollArea className="h-[calc(100vh-250px)]">
-          <div className="grid grid-cols-1 gap-3 pb-8 md:grid-cols-3 p-1">
+        <ScrollArea className="h-[calc(100vh-197px)]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-1">
             <div className="space-y-6 md:col-span-2">
               <TabsContent value="calculator">
                 <MinimalCalculator
@@ -179,6 +180,7 @@ export default function Page() {
               />
             </div>
           </div>
+          <ScrollBar orientation="vertical" />
         </ScrollArea>
       </Tabs>
     </div>

@@ -6,7 +6,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { CurrencySchema, type CurrencyFormData } from "@/lib/validations"
-import { currencyKeys, currencyFallbackRates } from "@/lib/constants"
+import { currencyKeys, currencyFallbackRates, currencyInfo } from "@/lib/constants"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -20,6 +20,7 @@ interface CurrencyConverterProps {
 export function CurrencyConverter({ addToHistory }: CurrencyConverterProps) {
   const [exchangeRates, setExchangeRates] = useState<Record<string, number>>(currencyFallbackRates)
   const [currencyLoading, setCurrencyLoading] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
 
   const {
     register,
@@ -52,6 +53,9 @@ export function CurrencyConverter({ addToHistory }: CurrencyConverterProps) {
   const rateTo = exchangeRates[values.to] || 1
   const convertedValue = (parsedAmount / rateFrom) * rateTo
 
+  const fromInfo = currencyInfo[values.from]
+  const toInfo = currencyInfo[values.to]
+
   return (
     <Card className="w-full">
       <CardHeader>
@@ -65,13 +69,15 @@ export function CurrencyConverter({ addToHistory }: CurrencyConverterProps) {
         <Field invalid={!!errors.amount}>
           <FieldLabel>Amount</FieldLabel>
           <div className="relative">
-            <Coins className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input {...register("amount")} placeholder="e.g. 100" className="pl-8" />
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">
+              {fromInfo?.symbol}
+            </div>
+            <Input {...register("amount")} placeholder="e.g. 100" className="pl-9" />
           </div>
           <FieldError errors={[errors.amount]} />
         </Field>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field invalid={!!errors.from}>
             <FieldLabel>From</FieldLabel>
             <Controller
@@ -85,7 +91,10 @@ export function CurrencyConverter({ addToHistory }: CurrencyConverterProps) {
                   <SelectContent>
                     {currencyKeys.map((c) => (
                       <SelectItem key={c} value={c}>
-                        {c}
+                        <div className="flex items-center gap-1">
+                          <span className="w-6 text-center font-bold text-primary">{currencyInfo[c]?.symbol}</span>
+                          <span>{currencyInfo[c]?.label}</span>
+                        </div>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -107,7 +116,10 @@ export function CurrencyConverter({ addToHistory }: CurrencyConverterProps) {
                   <SelectContent>
                     {currencyKeys.map((c) => (
                       <SelectItem key={c} value={c}>
-                        {c}
+                        <div className="flex items-center gap-1">
+                          <span className="w-6 text-center font-bold text-primary">{currencyInfo[c]?.symbol}</span>
+                          <span>{currencyInfo[c]?.label}</span>
+                        </div>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -119,31 +131,40 @@ export function CurrencyConverter({ addToHistory }: CurrencyConverterProps) {
         </div>
 
         <div className="mt-4 rounded-xl border border-border bg-muted/50 p-4 text-center">
-          <div className="mb-1 text-sm text-muted-foreground flex items-center justify-center gap-2">
+          <div className="mb-1 text-sm text-muted-foreground flex items-center justify-center gap-1">
             {currencyLoading && <Spinner className="h-3 w-3" />}
             {currencyLoading ? "Fetching live rates..." : "Result"}
           </div>
           <div className="text-4xl font-semibold tracking-tight">
-            {convertedValue.toFixed(2)} {values.to}
+            {toInfo?.symbol}{convertedValue.toFixed(2)}
           </div>
           <div className="mt-2 text-xs text-muted-foreground">
-            1 {values.from} = {(rateTo / rateFrom).toFixed(4)} {values.to}
+            {fromInfo?.symbol}1 = {toInfo?.symbol}{(rateTo / rateFrom).toFixed(4)}
           </div>
         </div>
 
         <Button
           className="w-full mt-2"
           variant="outline"
-          onClick={() =>
-            addToHistory(
-              "currency",
-              `${values.amount} ${values.from} to ${values.to}`,
-              `${convertedValue.toFixed(2)} ${values.to}`
-            )
-          }
+          disabled={isSaving}
+          onClick={() => {
+            setIsSaving(true)
+            setTimeout(() => {
+              addToHistory(
+                "currency",
+                `${values.amount} ${values.from} to ${values.to}`,
+                `${convertedValue.toFixed(2)} ${values.to}`
+              )
+              setIsSaving(false)
+            }, 600)
+          }}
         >
-          <Save className="mr-2 h-4 w-4" />
-          Save to History
+          {isSaving ? (
+            <Spinner className="mr-2 h-4 w-4" />
+          ) : (
+            <Save className="mr-2 h-4 w-4" />
+          )}
+          {isSaving ? "Saving..." : "Save to History"}
         </Button>
       </CardContent>
     </Card>
