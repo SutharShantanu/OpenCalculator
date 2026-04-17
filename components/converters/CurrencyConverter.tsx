@@ -37,7 +37,7 @@ export function CurrencyConverter({ addToHistory }: CurrencyConverterProps) {
 
   useEffect(() => {
     setCurrencyLoading(true)
-    fetch("https://api.exchangerate-api.com/v4/latest/USD")
+    fetch("/api/rates")
       .then((res) => res.json())
       .then((data) => {
         if (data && data.rates) {

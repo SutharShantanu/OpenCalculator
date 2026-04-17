@@ -8,6 +8,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { toast } from "sonner"
 import { MinimalCalculator } from "@/components/calculator/MinimalCalculator"
 import { ToolPanel } from "@/components/calculator/ToolPanel"
+import { evaluate } from "mathjs"
 
 import { CurrencyConverter } from "@/components/converters/CurrencyConverter"
 import { TemperatureConverter } from "@/components/converters/TemperatureConverter"
@@ -74,7 +75,7 @@ export default function Page() {
             let parseable = prev.replace(/×/g, "*").replace(/÷/g, "/")
             parseable = parseable.replace(/(\d+)%/g, "($1/100)")
 
-            const res = Function(`"use strict"; return (${parseable})`)()
+            const res = evaluate(parseable)
             setTimeout(() => setCalcResult(String(res)), 0)
             return prev + "="
           } catch {
@@ -103,7 +104,7 @@ export default function Page() {
       let parseable = expression.replace(/×/g, "*").replace(/÷/g, "/")
       parseable = parseable.replace(/(\d+)%/g, "($1/100)")
 
-      const res = Function(`"use strict"; return (${parseable})`)()
+      const res = evaluate(parseable)
       if (isNaN(res) || !isFinite(res)) return null
       return res
     } catch {
