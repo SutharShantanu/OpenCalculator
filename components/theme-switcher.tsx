@@ -4,27 +4,25 @@ import * as React from "react"
 import { Moon, Sun, Monitor } from "lucide-react"
 import { useTheme } from "next-themes"
 
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@/components/ui/toggle-group"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+
+const subscribe = () => () => {}
 
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme()
-  const [mounted, setMounted] = React.useState(false)
+  const mounted = React.useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  )
+  if (!mounted) return null
 
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  if (!mounted) {
-    return <div className="h-9 w-30 opacity-0" />
-  }
-
-  const activeTheme = theme === "system" ? "system" : theme === "dark" ? "dark" : "light"
+  const activeTheme =
+    theme === "system" ? "system" : theme === "dark" ? "dark" : "light"
 
   return (
     <ToggleGroup
+      spacing={0}
       type="single"
       variant="outline"
       size="sm"
@@ -33,22 +31,13 @@ export function ThemeSwitcher() {
         if (val) setTheme(val)
       }}
     >
-      <ToggleGroupItem
-        value="light"
-        aria-label="Light mode" 
-      >
+      <ToggleGroupItem value="light" aria-label="Light mode">
         <Sun className="h-4 w-4" />
       </ToggleGroupItem>
-      <ToggleGroupItem
-        value="system"
-        aria-label="System mode"
-      >
+      <ToggleGroupItem value="system" aria-label="System mode">
         <Monitor className="h-4 w-4" />
       </ToggleGroupItem>
-      <ToggleGroupItem
-        value="dark"
-        aria-label="Dark mode"
-      >
+      <ToggleGroupItem value="dark" aria-label="Dark mode">
         <Moon className="h-4 w-4" />
       </ToggleGroupItem>
     </ToggleGroup>

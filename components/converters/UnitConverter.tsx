@@ -1,10 +1,9 @@
 "use client"
 
-import { useState } from "react"
-import { Ruler, Save, Filter, Weight, Droplet, Square, Database } from "lucide-react"
-import { useForm, Controller } from "react-hook-form"
+import { Save } from "lucide-react"
+import { useForm, useWatch, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { UnitSchema, type UnitFormData } from "@/lib/validations"
+import { parseNumeric, UnitSchema, type UnitFormData } from "@/lib/validations"
 import { unitCategories } from "@/lib/constants"
 import {
   Card,
@@ -21,9 +20,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { SwapButton } from "./SwapButton"
+import { Item, ItemContent } from "@/components/ui/item"
 import { Button } from "@/components/ui/button"
 import { Field, FieldLabel, FieldError } from "@/components/ui/field"
-import { Spinner } from "@/components/ui/spinner"
 
 interface Unit {
   label: string
@@ -36,11 +36,10 @@ interface UnitConverterProps {
 }
 
 export function UnitConverter({ addToHistory }: UnitConverterProps) {
-  const [isSaving, setIsSaving] = useState(false)
   const {
     register,
     control,
-    watch,
+
     setValue,
     formState: { errors },
   } = useForm<UnitFormData>({
@@ -49,47 +48,32 @@ export function UnitConverter({ addToHistory }: UnitConverterProps) {
     mode: "onChange",
   })
 
-  const values = watch()
+  const values = useWatch({ control }) as UnitFormData
 
   // Ensure activeCategory always has a valid fallback
   const activeCategory =
     unitCategories[values.category as keyof typeof unitCategories] ||
     unitCategories["length"]
 
-  const parsedValue = parseFloat(values.value) || 0
+  const parsedValue = parseNumeric(values.value)
   const uUnits = activeCategory.units as Record<string, Unit>
   const unitFactorFrom = uUnits[values.from]?.factor || 1
   const unitFactorTo = uUnits[values.to]?.factor || 1
   const convertedValue = (parsedValue * unitFactorFrom) / unitFactorTo
 
-  const getCategoryIcon = (catKey: string) => {
-    return (
-      {
-        length: Ruler,
-        weight: Weight,
-        volume: Droplet,
-        area: Square,
-        data: Database,
-      }[catKey] || Filter
-    )
-  }
-
-  const ActiveCategoryIcon = getCategoryIcon(values.category)
+  const valid = Number.isFinite(convertedValue) && parsedValue > 0
 
   return (
     <Card className="w-full">
       <CardHeader>
-        <div className="flex items-center gap-2">
-          <Ruler className="h-5 w-5 text-primary" />
-          <CardTitle>Unit Converter</CardTitle>
-        </div>
+        <CardTitle>Unit converter</CardTitle>
         <CardDescription>
-          Length, weight, volume, area, and Data.
+          Length, weight, volume, area, and data.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <Field invalid={!!errors.category}>
-          <FieldLabel>Category</FieldLabel>
+      <CardContent className="flex flex-col gap-4">
+        <Field data-invalid={!!errors.category}>
+          <FieldLabel htmlFor="unitconverter-category">Category</FieldLabel>
           <Controller
             control={control}
             name="category"
@@ -108,29 +92,19 @@ export function UnitConverter({ addToHistory }: UnitConverterProps) {
                   setValue("to", unitsKeys[1])
                 }}
               >
-                <SelectTrigger className="relative ">
-                  {/* <ActiveCategoryIcon className="absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" /> */}
+                <SelectTrigger
+                  id="unitconverter-category"
+                  aria-invalid={!!errors.category}
+                  className="relative"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.entries(unitCategories).map(([key, val]) => {
-                    const Icon = {
-                      length: Ruler,
-                      weight: Weight,
-                      volume: Droplet,
-                      area: Square,
-                      data: Database,
-                    }[key] || Filter
-
-                    return (
-                      <SelectItem key={key} value={key}>
-                        <div className="flex items-center gap-2">
-                          <Icon className="h-4 w-4 text-primary" />
-                          <span>{val.label}</span>
-                        </div>
-                      </SelectItem>
-                    )
-                  })}
+                  {Object.entries(unitCategories).map(([key, category]) => (
+                    <SelectItem key={key} value={key}>
+                      {category.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             )}
@@ -138,35 +112,44 @@ export function UnitConverter({ addToHistory }: UnitConverterProps) {
           <FieldError errors={[errors.category]} />
         </Field>
 
-        <Field invalid={!!errors.value}>
-          <FieldLabel>Value</FieldLabel>
+        <Field data-invalid={!!errors.value}>
+          <FieldLabel htmlFor="unitconverter-value">Value</FieldLabel>
           <div className="relative">
-            <ActiveCategoryIcon className="absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
+              id="unitconverter-value"
+              aria-invalid={!!errors.value}
               {...register("value")}
               placeholder="e.g. 1"
-              className="pl-8"
             />
           </div>
           <FieldError errors={[errors.value]} />
         </Field>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field invalid={!!errors.from}>
-            <FieldLabel>From</FieldLabel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <Field data-invalid={!!errors.from}>
+            <FieldLabel htmlFor="unitconverter-from">From</FieldLabel>
             <Controller
               control={control}
               name="from"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger>
+                <Select
+                  value={field.value}
+                  onValueChange={(next) => {
+                    if (next === values.to) setValue("to", field.value)
+                    field.onChange(next)
+                  }}
+                >
+                  <SelectTrigger
+                    id="unitconverter-from"
+                    aria-invalid={!!errors.from}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(uUnits).map(([k, v]) => (
                       <SelectItem key={k} value={k}>
                         <div className="flex items-center gap-1">
-                          <span className="w-6 font-bold text-primary">
+                          <span className="w-6 font-bold text-primary dark:text-chart-1">
                             {v.symbol}
                           </span>
                           <span>{v.label}</span>
@@ -180,21 +163,37 @@ export function UnitConverter({ addToHistory }: UnitConverterProps) {
             <FieldError errors={[errors.from]} />
           </Field>
 
-          <Field invalid={!!errors.to}>
-            <FieldLabel>To</FieldLabel>
+          <SwapButton
+            onClick={() => {
+              const { from, to } = values
+              setValue("from", to)
+              setValue("to", from)
+            }}
+          />
+          <Field data-invalid={!!errors.to}>
+            <FieldLabel htmlFor="unitconverter-to">To</FieldLabel>
             <Controller
               control={control}
               name="to"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger>
+                <Select
+                  value={field.value}
+                  onValueChange={(next) => {
+                    if (next === values.from) setValue("from", field.value)
+                    field.onChange(next)
+                  }}
+                >
+                  <SelectTrigger
+                    id="unitconverter-to"
+                    aria-invalid={!!errors.to}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(uUnits).map(([k, v]) => (
                       <SelectItem key={k} value={k}>
                         <div className="flex items-center gap-1">
-                          <span className="w-6 font-bold text-primary">
+                          <span className="w-6 font-bold text-primary dark:text-chart-1">
                             {v.symbol}
                           </span>
                           <span>{v.label}</span>
@@ -209,36 +208,29 @@ export function UnitConverter({ addToHistory }: UnitConverterProps) {
           </Field>
         </div>
 
-        <div className="mt-4 rounded-xl border border-border bg-muted/50 p-4 text-center">
-          <div className="mb-1 text-sm text-muted-foreground">Result</div>
-          <div className="text-4xl font-semibold tracking-tight">
-            {convertedValue.toPrecision(6).replace(/\.0+$/, "")}{" "}
-            {uUnits[values.to]?.symbol}
-          </div>
-        </div>
+        <Item variant="muted">
+          <ItemContent className="text-center">
+            <div className="mb-1 text-sm text-muted-foreground">Result</div>
+            <div className="text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
+              {valid ? String(Number(convertedValue.toPrecision(6))) : "—"}{" "}
+              {valid && uUnits[values.to]?.symbol}
+            </div>
+          </ItemContent>
+        </Item>
 
         <Button
           className="mt-2 w-full"
           variant="outline"
-          disabled={isSaving}
-          onClick={() => {
-            setIsSaving(true)
-            setTimeout(() => {
-              addToHistory(
-                "units",
-                `${values.value}${values.from} to ${values.to} (${values.category})`,
-                `${convertedValue.toPrecision(6).replace(/\.0+$/, "")} ${values.to}`
-              )
-              setIsSaving(false)
-            }, 600)
-          }}
+          disabled={!valid}
+          onClick={() =>
+            addToHistory(
+              "units",
+              `${values.value}${values.from} to ${values.to} (${values.category})`,
+              `${String(Number(convertedValue.toPrecision(6)))} ${values.to}`
+            )
+          }
         >
-          {isSaving ? (
-            <Spinner className="mr-2 h-4 w-4" />
-          ) : (
-            <Save className="mr-2 h-4 w-4" />
-          )}
-          {isSaving ? "Saving..." : "Save to History"}
+          <Save data-icon="inline-start" /> Save to history
         </Button>
       </CardContent>
     </Card>

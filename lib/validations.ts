@@ -4,8 +4,16 @@ import { z } from "zod"
  * Validates a numeric string input.
  * Supports scientific notation (e.g., 1e3).
  */
-const numericString = z.string()
-  .refine((val) => !isNaN(Number(val)), {
+export function parseNumeric(value: string): number {
+  const text = value.trim()
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return NaN
+  const number = Number(text)
+  return Number.isFinite(number) ? number : NaN
+}
+
+const numericString = z
+  .string()
+  .refine((val) => Number.isFinite(parseNumeric(val)), {
     message: "Must be a valid number",
   })
 

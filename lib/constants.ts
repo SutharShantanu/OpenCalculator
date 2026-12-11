@@ -1,4 +1,13 @@
-export const currencyKeys = ["USD", "EUR", "GBP", "INR", "JPY", "AUD", "CAD", "CNY"]
+export const currencyKeys = [
+  "USD",
+  "EUR",
+  "GBP",
+  "INR",
+  "JPY",
+  "AUD",
+  "CAD",
+  "CNY",
+]
 
 export const currencyInfo: Record<string, { label: string; symbol: string }> = {
   USD: { label: "US Dollar", symbol: "$" },

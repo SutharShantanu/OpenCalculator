@@ -1,21 +1,30 @@
-import { Geist, JetBrains_Mono } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+
+import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { cn } from "@/lib/utils"
 import Navbar from "@/components/layouts/navbar"
 import Footer from "@/components/layouts/footer"
-import { Toaster } from "@/components/ui/sonner"
-import { ClientWrapper } from "@/components/layouts/ClientWrapper"
+import { ThemeProvider } from "@/components/theme-provider"
+import { cn } from "@/lib/utils"
 
-const fontSans = Geist({
-  subsets: ["latin"],
-  variable: "--font-sans",
-})
+export const metadata: Metadata = {
+  title: "OpenCalculator — Free Online Calculator & Unit Converter",
+  description:
+    "A fast, accessible online calculator with currency, temperature, and unit converters, session history, and dark mode.",
+  applicationName: "OpenCalculator",
+}
 
-const jetbrainsMono = JetBrains_Mono({
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c090c" },
+  ],
+}
+
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
+
+const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
@@ -31,28 +40,20 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn(
         "antialiased",
-        fontSans.variable,
-        "font-mono",
-        jetbrainsMono.variable
+        fontMono.variable,
+        "font-sans",
+        geist.variable
       )}
     >
-      <body
-        suppressHydrationWarning
-        className="mx-auto flex h-svh max-w-7xl flex-col overflow-hidden"
-      >
+      <body>
         <ThemeProvider>
-          <TooltipProvider>
-            <ClientWrapper>
-              <div className="relative flex min-h-screen flex-col">
-                <Navbar />
-                <div className="mt-24 h-full w-[95%] max-w-7xl mx-auto">
-                  {children}
-                </div>
-                <Footer />
-                <Toaster />
-              </div>
-            </ClientWrapper>
-          </TooltipProvider>
+          <div className="flex min-h-dvh flex-col gap-6">
+            <Navbar />
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4">
+              {children}
+            </main>
+            <Footer />
+          </div>
         </ThemeProvider>
       </body>
     </html>
